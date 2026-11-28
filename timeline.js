@@ -541,5 +541,17 @@ export class Timeline {
       g.stroke();
       g.fillText(String(bar + 1), x + 4, 3);
     }
+
+    // loop region: the whole song, rounded up to full bars
+    const L = this.engine.loop ? this.engine.loopLength : 0;
+    if (L > 0) {
+      const x1 = Math.min(w, (L - vs) * pps);
+      if (x1 > 0) {
+        g.fillStyle = 'rgba(76,194,255,0.18)';
+        g.fillRect(Math.max(0, -vs * pps), h - 5, x1 - Math.max(0, -vs * pps), 5);
+        g.fillStyle = '#4cc2ff';
+        g.fillRect(Math.round(x1) - 2, 0, 2, h);
+      }
+    }
   }
 }

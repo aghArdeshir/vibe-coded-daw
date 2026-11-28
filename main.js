@@ -173,6 +173,14 @@ function stopTransport() {
 
 $('btn-play').addEventListener('click', togglePlay);
 $('btn-stop').addEventListener('click', stopTransport);
+
+function toggleLoop() {
+  engine.setLoop(!engine.loop);
+  $('btn-loop').classList.toggle('active', engine.loop);
+  timeline.dirty = true;
+}
+
+$('btn-loop').addEventListener('click', toggleLoop);
 $('toggle-lib').addEventListener('click', () => library.toggle());
 $('add-audio').addEventListener('click', () => addAudioTrack());
 $('add-midi').addEventListener('click', () => {
@@ -201,6 +209,12 @@ window.addEventListener('keydown', (e) => {
   const tag = e.target.tagName;
   const typing = (tag === 'INPUT' && e.target.type !== 'range') || tag === 'SELECT' || tag === 'TEXTAREA';
   if (typing) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) {
+    // fall through to the Ctrl+D handler below
+  } else if (e.key.toLowerCase() === 'l') {
+    toggleLoop();
+    return;
+  }
   if (e.code === 'Space') {
     e.preventDefault();
     togglePlay();
@@ -252,8 +266,8 @@ function tick() {
   const beats = (pos * engine.bpm) / 60;
   $('bars').textContent = `Bar ${Math.floor(beats / 4) + 1} · Beat ${Math.floor(beats % 4) + 1}`;
 
-  // stop automatically a moment after the last clip/note
-  if (engine.playing && engine.duration > 0 && pos > engine.duration + 0.3) {
+  // stop automatically a moment after the last clip/note (unless looping)
+  if (engine.playing && !engine.loop && engine.duration > 0 && pos > engine.duration + 0.3) {
     engine.stop();
     timeline.el.scrollLeft = 0;
   }
@@ -267,5 +281,5 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
-setStatus('Drop WAV/MP3 files to add tracks, or create a MIDI / audio track to get started. Space = play/pause.');
+setStatus('Drag a loop from the library, drop WAV/MP3 files, or add a MIDI track. Space = play/pause · L = loop.');
 requestAnimationFrame(tick);
