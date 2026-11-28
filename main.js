@@ -1,28 +1,22 @@
 import { Engine } from './audio-engine.js';
 import { Timeline } from './timeline.js';
 import { PianoRoll } from './piano-roll.js';
-import { Recorder } from './recorder.js';
 import { Library } from './library.js';
 
 const $ = (id) => document.getElementById(id);
 
 const engine = new Engine();
-const recorder = new Recorder(engine);
-let busy = false; // true while a recording is being set up
 
 // ---------- UI pieces ----------
 
 const timeline = new Timeline(engine, $('timeline'), {
-  onSeek: (t) => {
-    if (!recorder.active) engine.seek(t);
-  },
+  onSeek: (t) => engine.seek(t),
   onRemove: removeTrack,
-  onArm: armTrack,
   onEdit: openEditor,
   onDropLoop: dropLoop,
   onClipsChanged: () => {
     timeline.dirty = true;
-    if (!recorder.active) engine.resync();
+    engine.resync();
   },
 });
 
@@ -61,20 +55,10 @@ function addMidiTrack(name) {
   return t;
 }
 
-async function removeTrack(track) {
-  if (recorder.active && recorder.track === track) await stopRecording(true);
+function removeTrack(track) {
   if (roll.track === track) roll.close();
   engine.removeTrack(track);
   timeline.removeTrack(track);
-}
-
-function armTrack(track) {
-  if (recorder.active) return;
-  const on = !track.armed;
-  for (const t of engine.tracks) if (t.kind === 'audio') t.armed = false;
-  track.armed = on;
-  timeline.refresh();
-  if (on) setStatus(`“${track.name}” is armed. Press ● to record while the rest of the song plays (headphones recommended).`);
 }
 
 function openEditor(track) {
@@ -94,7 +78,7 @@ async function dropLoop({ loopId, track, time }) {
     const clip = track.addClip(buffer, time, 0, loop.name);
     timeline.select(track, clip);
     timeline.dirty = true;
-    if (!recorder.active) engine.resync();
+    engine.resync();
     const bpmNote =
       loop.bpm && Math.abs(loop.bpm - engine.bpm) > 0.5
         ? ` Note: the loop is ${loop.bpm} BPM but the project is ${engine.bpm} BPM.`
@@ -174,59 +158,21 @@ $('file').addEventListener('change', (e) => {
 
 // ---------- transport ----------
 
-const latencyOverride = () => parseFloat($('latency').value);
-
-async function startRecording() {
-  if (recorder.active || busy) return;
-  busy = true;
-  try {
-    let track = engine.tracks.find((t) => t.armed);
-    if (!track) {
-      track = addAudioTrack(); // no armed track: create an empty one and record into it
-      track.armed = true;
-      timeline.refresh();
-    }
-    await recorder.prepare();
-    recorder.begin(track, latencyOverride());
-    engine.play();
-    setStatus(`Recording into “${track.name}”… press ● again to punch out, ■ to stop.`);
-  } catch (err) {
-    const denied = err && err.name === 'NotAllowedError';
-    setStatus(denied ? 'Microphone permission was denied.' : `Cannot record: ${err.message || err}`, true);
-  } finally {
-    busy = false;
-  }
-}
-
-async function stopRecording(discard = false) {
-  const res = await recorder.finish();
-  if (res && !discard) {
-    res.track.addClip(res.buffer, res.start, res.offset, 'Recording');
-    setStatus(`Recorded ${res.buffer.duration.toFixed(1)} s into “${res.track.name}” (latency compensation ${Math.round(res.comp * 1000)} ms).`);
-  }
-  timeline.dirty = true;
-}
-
-async function togglePlay() {
-  if (recorder.active) {
-    await stopRecording();
-    engine.pause();
-  } else if (engine.playing) {
+function togglePlay() {
+  if (engine.playing) {
     engine.pause();
   } else {
     engine.play();
   }
 }
 
-async function stopTransport() {
-  if (recorder.active) await stopRecording();
+function stopTransport() {
   engine.stop();
   timeline.el.scrollLeft = 0;
 }
 
 $('btn-play').addEventListener('click', togglePlay);
 $('btn-stop').addEventListener('click', stopTransport);
-$('btn-rec').addEventListener('click', () => (recorder.active ? stopRecording() : startRecording()));
 $('toggle-lib').addEventListener('click', () => library.toggle());
 $('add-audio').addEventListener('click', () => addAudioTrack());
 $('add-midi').addEventListener('click', () => {
@@ -268,10 +214,8 @@ window.addEventListener('keydown', (e) => {
     timeline.duplicateSelected();
   } else if (e.key === 'Home') {
     e.preventDefault();
-    if (!recorder.active) {
-      engine.seek(0);
-      timeline.el.scrollLeft = 0;
-    }
+    engine.seek(0);
+    timeline.el.scrollLeft = 0;
   }
 });
 
@@ -295,12 +239,11 @@ const fmtTime = (sec) => {
 
 let lastKey = '';
 function updateTransportUI() {
-  const key = `${engine.playing}|${recorder.active}`;
+  const key = `${engine.playing}`;
   if (key === lastKey) return;
   lastKey = key;
   $('btn-play').textContent = engine.playing ? '⏸' : '▶';
   $('btn-play').classList.toggle('active', engine.playing);
-  $('btn-rec').classList.toggle('active', recorder.active);
 }
 
 function tick() {
@@ -310,7 +253,7 @@ function tick() {
   $('bars').textContent = `Bar ${Math.floor(beats / 4) + 1} · Beat ${Math.floor(beats % 4) + 1}`;
 
   // stop automatically a moment after the last clip/note
-  if (engine.playing && !recorder.active && engine.duration > 0 && pos > engine.duration + 0.3) {
+  if (engine.playing && engine.duration > 0 && pos > engine.duration + 0.3) {
     engine.stop();
     timeline.el.scrollLeft = 0;
   }
@@ -318,7 +261,7 @@ function tick() {
   timeline.setLength(engine.duration);
   timeline.setPlayhead(engine.position, engine.playing);
   timeline.updateMeters();
-  if (timeline.dirty || recorder.active) timeline.redraw();
+  if (timeline.dirty) timeline.redraw();
   roll.tick();
   updateTransportUI();
   requestAnimationFrame(tick);

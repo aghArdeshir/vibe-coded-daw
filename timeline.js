@@ -11,8 +11,6 @@ const RULER_H = 28;
 
 const AUDIO_COLOR = '#4cc2ff';
 const AUDIO_BG = 'rgba(76,194,255,0.10)';
-const REC_COLOR = '#ff6b78';
-const REC_BG = 'rgba(255,77,94,0.12)';
 const NOTE_COLOR = '#7ddc6a';
 
 const fmtDb = (db) => (db <= -60 ? '-∞ dB' : `${db.toFixed(1)} dB`);
@@ -46,11 +44,7 @@ class TrackView {
         <div class="line2">
           <button class="tbtn mute" title="Mute">M</button>
           <button class="tbtn solo" title="Solo">S</button>
-          ${
-            track.kind === 'audio'
-              ? '<button class="tbtn arm" title="Arm for recording">●</button>'
-              : '<button class="tbtn edit" title="Open piano roll">Edit</button>'
-          }
+          ${track.kind === 'midi' ? '<button class="tbtn edit" title="Open piano roll">Edit</button>' : ''}
           <div class="meter"><i></i></div>
         </div>
         <label class="slider"><span>Vol</span><input class="vol" type="range" min="-60" max="6" step="0.1" title="Double-click to reset"><output class="volv"></output></label>
@@ -64,7 +58,6 @@ class TrackView {
     this.meterEl = q('.meter i');
     this.muteBtn = q('.mute');
     this.soloBtn = q('.solo');
-    this.armBtn = q('.arm');
     this.vol = q('.vol');
     this.pan = q('.pan');
     this.volv = q('.volv');
@@ -85,7 +78,6 @@ class TrackView {
       tl.engine.updateMix();
       tl.refresh();
     });
-    this.armBtn?.addEventListener('click', () => tl.cb.onArm(track));
     q('.edit')?.addEventListener('click', () => tl.cb.onEdit(track));
 
     this.vol.value = track.volumeDb;
@@ -142,7 +134,6 @@ class TrackView {
     const anySolo = this.tl.engine.tracks.some((x) => x.solo);
     this.muteBtn.classList.toggle('on', t.mute);
     this.soloBtn.classList.toggle('on', t.solo);
-    this.armBtn?.classList.toggle('on', !!t.armed);
     this.row.classList.toggle('quiet', t.mute || (anySolo && !t.solo));
   }
 
@@ -173,14 +164,7 @@ class TrackView {
         });
         this._clipChrome(g, c, viewStart, pps, w, h);
       }
-      const r = t.recording;
-      if (r && r.start != null) {
-        drawClip(g, r.peaks, {
-          clipStart: r.start, offset: 0, duration: r.peaks.duration,
-          viewStart, pps, w, h, color: REC_COLOR, bg: REC_BG,
-        });
-      }
-      if (!t.clips.length && !r) this._hint(g, h, 'Empty — arm ● and press Record, or drop an audio file here');
+      if (!t.clips.length) this._hint(g, h, 'Empty — drag a loop or drop an audio file here');
     } else {
       if (!t.notes.length) {
         this._hint(g, h, 'Empty MIDI track — double-click or press Edit to open the piano roll');

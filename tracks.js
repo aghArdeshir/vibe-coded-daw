@@ -2,7 +2,7 @@
 //   input -> fader -> panner -> gate (mute/solo) -> master
 //                                  \-> meter (analyser)
 
-import { Peaks, BUCKET } from './waveform.js';
+import { Peaks } from './waveform.js';
 import { playNote } from './synth.js';
 
 let nextId = 1;
@@ -85,8 +85,6 @@ export class AudioTrack extends Track {
   constructor(engine, name) {
     super(engine, name, 'audio');
     this.clips = []; // { buffer, peaks, start, offset, duration } (seconds)
-    this.armed = false;
-    this.recording = null; // { peaks, start } while recording
   }
 
   addClip(buffer, start = 0, offset = 0, name = '', peaks = null) {
@@ -112,8 +110,6 @@ export class AudioTrack extends Track {
   endTime() {
     let end = 0;
     for (const c of this.clips) end = Math.max(end, c.start + c.duration);
-    const r = this.recording;
-    if (r && r.start != null) end = Math.max(end, r.start + (r.peaks.min.length * BUCKET) / r.peaks.sampleRate);
     return end;
   }
 }

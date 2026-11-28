@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #121418; --panel: #1b1e24; --panel2: #22262e; --line: #2c313a;
-    --text: #d9dde4; --dim: #8a93a2; --accent: #4cc2ff; --rec: #ff4d5e;
+    --text: #d9dde4; --dim: #8a93a2; --accent: #4cc2ff; --err: #ff4d5e;
     --mute: #ffb347; --solo: #ffe14d;
   }
   * { box-sizing: border-box; }
@@ -37,14 +37,11 @@
   #transport .group { display: flex; gap: 6px; }
   #transport .group button { width: 40px; font-size: 15px; padding: 5px 0; }
   #btn-play.active { background: var(--accent); color: #00222f; border-color: var(--accent); }
-  #btn-rec { color: var(--rec); }
-  #btn-rec.active { background: var(--rec); color: #fff; border-color: var(--rec); animation: pulse 1s infinite; }
-  @keyframes pulse { 50% { opacity: .65; } }
   #clock { display: flex; flex-direction: column; min-width: 120px; }
   #time { font: 600 20px ui-monospace, SFMono-Regular, Menlo, monospace; }
   #bars { color: var(--dim); font-size: 11px; }
   #transport label { display: flex; align-items: center; gap: 6px; color: var(--dim); }
-  #bpm, #latency { width: 64px; }
+  #bpm { width: 64px; }
   #zoom, #master { width: 100px; }
   .spacer { flex: 1; }
 
@@ -124,8 +121,6 @@
   .tbtn.edit { padding: 3px 9px; }
   .tbtn.mute.on { background: var(--mute); border-color: var(--mute); color: #000; }
   .tbtn.solo.on { background: var(--solo); border-color: var(--solo); color: #000; }
-  .tbtn.arm { color: var(--rec); }
-  .tbtn.arm.on { background: var(--rec); border-color: var(--rec); color: #fff; }
   .meter {
     flex: 1; height: 8px; margin-left: 4px; border-radius: 4px; overflow: hidden;
     display: flex; justify-content: flex-end;
@@ -149,7 +144,7 @@
 
   /* ---- misc ---- */
   #status { padding: 5px 12px; color: var(--dim); border-top: 1px solid var(--line); min-height: 26px; background: var(--panel); }
-  #status.err { color: var(--rec); }
+  #status.err { color: var(--err); }
   #dropzone {
     position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
     background: rgba(18,20,24,.88); border: 3px dashed var(--accent); font-size: 22px; pointer-events: none;
@@ -163,13 +158,9 @@
   <div class="group">
     <button id="btn-play" title="Play / Pause (Space)">▶</button>
     <button id="btn-stop" title="Stop and return to start">■</button>
-    <button id="btn-rec" title="Record into the armed track (creates one if none is armed)">●</button>
   </div>
   <div id="clock"><span id="time">00:00.000</span><span id="bars">Bar 1 · Beat 1</span></div>
   <label>BPM <input id="bpm" type="number" min="30" max="300" step="1" value="120"></label>
-  <label title="Shifts recordings earlier to compensate for audio round-trip latency. Leave empty for automatic.">
-    Rec latency <input id="latency" type="number" step="1" placeholder="auto"> ms
-  </label>
   <label>Zoom <input id="zoom" type="range" min="0" max="100" value="50"></label>
   <label>Master <input id="master" type="range" min="-60" max="6" step="0.1" value="0"></label>
   <span class="spacer"></span>

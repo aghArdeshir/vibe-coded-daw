@@ -7,32 +7,10 @@ export class Peaks {
     this.sampleRate = sampleRate;
     this.min = [];
     this.max = [];
-    this._lo = 1;
-    this._hi = -1;
-    this._n = 0;
   }
 
   get duration() {
     return (this.min.length * BUCKET) / this.sampleRate;
-  }
-
-  // Incremental push (used for live recording). channels: Float32Array[]
-  push(channels) {
-    const len = channels[0].length;
-    for (let i = 0; i < len; i++) {
-      for (let c = 0; c < channels.length; c++) {
-        const v = channels[c][i];
-        if (v < this._lo) this._lo = v;
-        if (v > this._hi) this._hi = v;
-      }
-      if (++this._n === BUCKET) {
-        this.min.push(this._lo);
-        this.max.push(this._hi);
-        this._lo = 1;
-        this._hi = -1;
-        this._n = 0;
-      }
-    }
   }
 
   static fromBuffer(buffer) {
