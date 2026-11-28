@@ -75,7 +75,12 @@
   .loop.playing { border-color: var(--accent); }
   .lp { flex: none; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: 11px; line-height: 1; }
   .loop.playing .lp { background: var(--accent); color: #00222f; border-color: var(--accent); }
-  .ltxt { min-width: 0; }
+  .ltxt { min-width: 0; flex: 1; }
+  .ldl {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--dim); text-decoration: none; border: 1px solid transparent; font-size: 14px;
+  }
+  .ldl:hover { color: var(--text); border-color: var(--line); background: var(--bg); }
   .lname { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lmeta { color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lib-empty { color: var(--dim); padding: 6px 4px; line-height: 1.45; }

@@ -2,7 +2,7 @@
 //
 // Loops come from loops/index.json (served next to the app) and from files the
 // user adds during the session. Every item is an HTML5 drag source; the timeline
-// accepts the LOOP_MIME payload. Items also have a preview button.
+// accepts the LOOP_MIME payload. Items also have preview and download buttons.
 
 export const LOOP_MIME = 'application/x-webdaw-loop';
 
@@ -102,7 +102,10 @@ export class Library {
           category: m.category || 'Loops',
           bpm: Number(m.bpm) || null,
           license: m.license || '',
+          author: m.author || '',
+          source: m.source || '',
           url: new URL(`./loops/${m.file}`, import.meta.url).href,
+          fileName: m.file.replace(/^.*\//, ''),
         });
       }
     } catch (err) {
@@ -123,6 +126,8 @@ export class Library {
         bpm: bpm ? Number(bpm[1]) : null,
         license: '',
         file: f,
+        url: URL.createObjectURL(f),
+        fileName: f.name,
       });
       added++;
     }
@@ -245,8 +250,16 @@ export class Library {
           .join(' · ');
         txt.append(name, meta);
 
-        el.append(btn, txt);
-        el.title = `${l.name} — drag onto the timeline`;
+        const dl = document.createElement('a');
+        dl.className = 'ldl';
+        dl.href = l.url;
+        dl.download = l.fileName;
+        dl.textContent = '⤓';
+        dl.title = `Download ${l.fileName}`;
+        dl.draggable = false;
+
+        el.append(btn, txt, dl);
+        el.title = `${l.name}${l.author ? ` by ${l.author}` : ''} — drag onto the timeline`;
         list.append(el);
       }
     }
