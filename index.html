@@ -140,9 +140,12 @@
   /* ---- piano roll ---- */
   #editor { height: 300px; display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--panel); }
   #editor[hidden] { display: none; }
-  .roll-bar { display: flex; align-items: center; gap: 14px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .roll-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
   .roll-bar label { color: var(--dim); display: flex; gap: 6px; align-items: center; }
   .hint-text { color: var(--dim); font-size: 11px; }
+  .roll-params { display: flex; gap: 14px; }
+  .roll-params input { width: 90px; }
+  .roll-params output { min-width: 52px; font-variant-numeric: tabular-nums; color: var(--text); }
   .roll-scroll { flex: 1; min-height: 0; overflow: auto; background: #181b20; }
   .roll-wrap { display: flex; width: max-content; }
   .roll-wrap canvas { display: block; }
@@ -151,6 +154,13 @@
   /* ---- misc ---- */
   #status { padding: 5px 12px; color: var(--dim); border-top: 1px solid var(--line); min-height: 26px; background: var(--panel); }
   #status.err { color: var(--err); }
+  #midi-menu {
+    position: fixed; z-index: 50; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  #midi-menu[hidden] { display: none; }
+  #midi-menu .menu-title { color: var(--dim); font-size: 11px; padding: 2px 4px; }
+  #midi-menu button { text-align: left; }
   #dropzone {
     position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
     background: rgba(18,20,24,.88); border: 3px dashed var(--accent); font-size: 22px; pointer-events: none;
@@ -178,6 +188,7 @@
   <button id="import">Import…</button>
   <input id="file" type="file" multiple accept=".wav,.mp3,audio/wav,audio/mpeg" hidden>
 </header>
+<div id="midi-menu" hidden><span class="menu-title">Choose a synth</span></div>
 
 <div id="workspace">
   <aside id="library" aria-label="Loop library">
@@ -207,6 +218,8 @@
         <option value="0.125">1/32</option>
       </select>
     </label>
+    <label>Synth <select class="roll-synth"></select></label>
+    <span class="roll-params"></span>
     <span class="hint-text">Click: add note · Drag: move · Drag right edge: resize · Right-click / Delete: remove</span>
     <span class="spacer"></span>
     <button class="roll-close">Close ✕</button>

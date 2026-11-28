@@ -3,7 +3,7 @@
 //                                  \-> meter (analyser)
 
 import { Peaks } from './waveform.js';
-import { playNote } from './synth.js';
+import { SYNTHS, DEFAULT_SYNTH, defaultParams } from './synths.js';
 
 let nextId = 1;
 const dbToGain = (db) => (db <= -60 ? 0 : 10 ** (db / 20));
@@ -115,11 +115,23 @@ export class AudioTrack extends Track {
 }
 
 export class MidiTrack extends Track {
-  constructor(engine, name) {
+  constructor(engine, name, synthId = DEFAULT_SYNTH) {
     super(engine, name, 'midi');
     this.notes = []; // { pitch, start (beats), dur (beats), vel }
-    this.synth = this.ctx.createChannelMerger(2); // stereo synth bus
-    this.synth.connect(this.input);
+    this.setSynth(synthId);
+  }
+
+  get synth() {
+    return SYNTHS[this.synthId];
+  }
+
+  setSynth(id) {
+    this.synthId = id;
+    this.params = defaultParams(id);
+  }
+
+  _play(note) {
+    for (const src of this.synth.play(this.ctx, this.input, note, this.params)) this._track(src);
   }
 
   schedule(startedAt, from) {
@@ -129,25 +141,13 @@ export class MidiTrack extends Track {
       const ne = (n.start + n.dur) * spb;
       if (ne <= from) continue;
       const s = Math.max(ns, from);
-      const oscs = playNote(this.ctx, this.synth, {
-        pitch: n.pitch,
-        time: startedAt + s,
-        duration: ne - s,
-        velocity: n.vel,
-      });
-      oscs.forEach((o) => this._track(o));
+      this._play({ pitch: n.pitch, time: startedAt + s, duration: ne - s, velocity: n.vel });
     }
   }
 
   preview(pitch, duration = 0.35) {
     this.ctx.resume();
-    const oscs = playNote(this.ctx, this.synth, {
-      pitch,
-      time: this.ctx.currentTime + 0.005,
-      duration,
-      velocity: 0.8,
-    });
-    oscs.forEach((o) => this._track(o));
+    this._play({ pitch, time: this.ctx.currentTime + 0.005, duration, velocity: 0.8 });
   }
 
   endTime() {
@@ -155,10 +155,5 @@ export class MidiTrack extends Track {
     let end = 0;
     for (const n of this.notes) end = Math.max(end, (n.start + n.dur) * spb);
     return end;
-  }
-
-  destroy() {
-    super.destroy();
-    this.synth.disconnect();
   }
 }

@@ -3,6 +3,9 @@
 //   drag note         -> move
 //   drag right edge   -> resize
 //   right-click / Del -> remove
+// The bar on top also holds the track's synth choice and its settings.
+
+import { SYNTHS } from './synths.js';
 
 const MIN_PITCH = 36; // C2
 const MAX_PITCH = 96; // C7
@@ -31,6 +34,16 @@ export class PianoRoll {
     this.title = root.querySelector('.roll-title');
     this.snapSel = root.querySelector('.roll-snap');
     root.querySelector('.roll-close').addEventListener('click', () => this.close());
+
+    this.synthSel = root.querySelector('.roll-synth');
+    this.paramsEl = root.querySelector('.roll-params');
+    for (const [id, syn] of Object.entries(SYNTHS)) this.synthSel.add(new Option(syn.name, id));
+    this.synthSel.addEventListener('change', () => {
+      this.track.setSynth(this.synthSel.value);
+      this._renderParams();
+      this.cb.onChange();
+      this.track.preview(60);
+    });
 
     const wrap = document.createElement('div');
     wrap.className = 'roll-wrap';
@@ -62,6 +75,8 @@ export class PianoRoll {
     this.sel = null;
     this.root.hidden = false;
     this.title.textContent = `Piano roll — ${track.name}`;
+    this.synthSel.value = track.synthId;
+    this._renderParams();
     this._fit(true);
     const n = track.notes;
     const avg = n.length ? n.reduce((s, x) => s + x.pitch, 0) / n.length : 66;
@@ -75,6 +90,37 @@ export class PianoRoll {
     this.drag = null;
     this.root.hidden = true;
     this.cb.onClose?.();
+  }
+
+  // One slider per synth setting. Values apply to the next notes played;
+  // releasing the slider re-schedules playback so the change is heard right away.
+  _renderParams() {
+    this.paramsEl.textContent = '';
+    const t = this.track;
+    for (const prm of t.synth.params) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      Object.assign(input, { type: 'range', min: prm.min, max: prm.max, step: prm.step, value: t.params[prm.id] });
+      input.title = 'Double-click to reset';
+      const out = document.createElement('output');
+      const show = () => (out.textContent = `${+(+input.value).toFixed(3)}${prm.unit ? ' ' + prm.unit : ''}`);
+      input.addEventListener('input', () => {
+        t.params[prm.id] = +input.value;
+        show();
+      });
+      input.addEventListener('change', () => {
+        this.cb.onChange();
+        t.preview(60);
+      });
+      input.addEventListener('dblclick', () => {
+        input.value = prm.value;
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new Event('change'));
+      });
+      show();
+      label.append(prm.label, input, out);
+      this.paramsEl.append(label);
+    }
   }
 
   deleteSelected() {

@@ -2,6 +2,7 @@ import { Engine } from './audio-engine.js';
 import { Timeline } from './timeline.js';
 import { PianoRoll } from './piano-roll.js';
 import { Library } from './library.js';
+import { SYNTHS } from './synths.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -48,9 +49,9 @@ function addAudioTrack(name) {
   return t;
 }
 
-function addMidiTrack(name) {
+function addMidiTrack(synthId) {
   const n = engine.tracks.filter((t) => t.kind === 'midi').length + 1;
-  const t = engine.addMidiTrack(name || `MIDI ${n}`);
+  const t = engine.addMidiTrack(`${SYNTHS[synthId].name} ${n}`, synthId);
   timeline.addTrack(t);
   return t;
 }
@@ -189,9 +190,27 @@ $('btn-loop').addEventListener('click', toggleLoop);
 $('btn-metro').addEventListener('click', toggleMetronome);
 $('toggle-lib').addEventListener('click', () => library.toggle());
 $('add-audio').addEventListener('click', () => addAudioTrack());
-$('add-midi').addEventListener('click', () => {
-  const t = addMidiTrack();
-  openEditor(t);
+// + MIDI opens a small menu to pick the track's synth.
+const midiMenu = $('midi-menu');
+for (const [id, syn] of Object.entries(SYNTHS)) {
+  const b = document.createElement('button');
+  b.textContent = syn.name;
+  b.addEventListener('click', () => {
+    midiMenu.hidden = true;
+    openEditor(addMidiTrack(id));
+  });
+  midiMenu.append(b);
+}
+$('add-midi').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!midiMenu.hidden) return (midiMenu.hidden = true);
+  const r = $('add-midi').getBoundingClientRect();
+  midiMenu.hidden = false;
+  midiMenu.style.top = `${r.bottom + 4}px`;
+  midiMenu.style.left = `${Math.min(r.left, window.innerWidth - midiMenu.offsetWidth - 8)}px`;
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!midiMenu.hidden && !midiMenu.contains(e.target) && e.target !== $('add-midi')) midiMenu.hidden = true;
 });
 
 $('bpm').addEventListener('change', (e) => {
@@ -215,6 +234,7 @@ window.addEventListener('keydown', (e) => {
   const tag = e.target.tagName;
   const typing = (tag === 'INPUT' && e.target.type !== 'range') || tag === 'SELECT' || tag === 'TEXTAREA';
   if (typing) return;
+  if (e.key === 'Escape') midiMenu.hidden = true;
   if (e.ctrlKey || e.metaKey || e.altKey) {
     // fall through to the Ctrl+D handler below
   } else if (e.key.toLowerCase() === 'l') {

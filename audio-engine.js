@@ -63,8 +63,8 @@ export class Engine {
     return this._add(new AudioTrack(this, name));
   }
 
-  addMidiTrack(name) {
-    return this._add(new MidiTrack(this, name));
+  addMidiTrack(name, synthId) {
+    return this._add(new MidiTrack(this, name, synthId));
   }
 
   _add(t) {
