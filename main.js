@@ -180,7 +180,13 @@ function toggleLoop() {
   timeline.dirty = true;
 }
 
+function toggleMetronome() {
+  engine.setMetronome(!engine.metronome);
+  $('btn-metro').classList.toggle('active', engine.metronome);
+}
+
 $('btn-loop').addEventListener('click', toggleLoop);
+$('btn-metro').addEventListener('click', toggleMetronome);
 $('toggle-lib').addEventListener('click', () => library.toggle());
 $('add-audio').addEventListener('click', () => addAudioTrack());
 $('add-midi').addEventListener('click', () => {
@@ -213,6 +219,9 @@ window.addEventListener('keydown', (e) => {
     // fall through to the Ctrl+D handler below
   } else if (e.key.toLowerCase() === 'l') {
     toggleLoop();
+    return;
+  } else if (e.key.toLowerCase() === 'k') {
+    toggleMetronome();
     return;
   }
   if (e.code === 'Space') {
@@ -281,5 +290,5 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
-setStatus('Drag a loop from the library, drop WAV/MP3 files, or add a MIDI track. Space = play/pause · L = loop.');
+setStatus('Drag a loop from the library, drop WAV/MP3 files, or add a MIDI track. Space = play/pause · L = loop · K = metronome.');
 requestAnimationFrame(tick);

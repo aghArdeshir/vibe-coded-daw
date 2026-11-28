@@ -1,4 +1,4 @@
-// Engine: AudioContext, master bus, transport, loop and track list.
+// Engine: AudioContext, master bus, transport, loop, metronome and track list.
 //
 // Timing model: `startedAt` is the AudioContext time at which timeline position 0
 // occurs, so position = ctx.currentTime - startedAt. Tracks schedule all their
@@ -8,11 +8,13 @@
 // schedules the next pass ~LOOK_AHEAD before the current one ends, so the jump
 // back to the start is sample-accurate (no rAF jitter). When the boundary passes,
 // startedAt moves forward by one loop length.
+//
+// Metronome: the same timer schedules short clicks a little ahead of time.
 
 import { AudioTrack, MidiTrack } from './tracks.js';
 
 const LEAD = 0.06; // seconds of scheduling lead-in when starting playback
-const LOOK_AHEAD = 0.3; // how far ahead the timer schedules the next loop pass (s)
+const LOOK_AHEAD = 0.3; // how far ahead the timer schedules loops / clicks (s)
 const TIMER_MS = 25;
 
 export class Engine {
@@ -28,6 +30,11 @@ export class Engine {
 
     this.loop = false;
     this._nextPass = null; // ctx time the already-scheduled next loop pass starts at
+
+    this.metronome = false;
+    this.clicks = new Set(); // scheduled click oscillators
+    this._clickBase = 0; // ctx time of beat 0 for the click counter
+    this._clickBeat = 0; // next beat index to schedule
 
     setInterval(() => this._timer(), TIMER_MS);
   }
@@ -86,6 +93,11 @@ export class Engine {
     this.resync(); // drops (or adds) the pre-scheduled next pass
   }
 
+  setMetronome(on) {
+    this.metronome = on;
+    this.resync();
+  }
+
   play() {
     if (this.playing) return;
     this.ctx.resume();
@@ -128,11 +140,18 @@ export class Engine {
     this.startedAt = this.ctx.currentTime + LEAD - from;
     this._nextPass = null;
     for (const t of this.tracks) t.schedule(this.startedAt, from);
+    this._clickBase = this.startedAt;
+    this._clickBeat = Math.ceil(from / (60 / this.bpm) - 1e-6);
     this._timer();
   }
 
   _stopSources() {
     for (const t of this.tracks) t.stopAll();
+    for (const c of this.clicks) {
+      try { c.stop(); } catch { /* already stopped */ }
+      c.disconnect();
+    }
+    this.clicks.clear();
     this._nextPass = null;
   }
 
@@ -162,6 +181,39 @@ export class Engine {
         for (const t of this.tracks) t.schedule(next, 0);
       }
     }
+
+    if (this.metronome) this._scheduleClicks(now, L);
   }
 
+  _scheduleClicks(now, L) {
+    const spb = 60 / this.bpm;
+    for (;;) {
+      if (this.loop && L > 0 && this._clickBeat * spb >= L - 1e-6) {
+        // end of this pass: carry on counting from the start of the next one
+        const base = this._nextPass ?? (this.startedAt > this._clickBase ? this.startedAt : null);
+        if (base === null) return; // next pass not scheduled yet
+        this._clickBase = base;
+        this._clickBeat = 0;
+      }
+      const t = this._clickBase + this._clickBeat * spb;
+      if (t > now + LOOK_AHEAD) return;
+      if (t >= now) this._click(t, this._clickBeat % 4 === 0);
+      this._clickBeat++;
+    }
+  }
+
+  _click(time, accent) {
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator();
+    osc.frequency.value = accent ? 1760 : 1100;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, time);
+    env.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.3, time + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+    osc.connect(env).connect(this.master);
+    osc.start(time);
+    osc.stop(time + 0.06);
+    this.clicks.add(osc);
+    osc.onended = () => this.clicks.delete(osc);
+  }
 }
