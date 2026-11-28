@@ -7,8 +7,9 @@ file (WAV or MP3) here and add a line to `index.json`:
 { "name": "My Loop", "file": "subfolder/my-loop.wav", "bpm": 120, "category": "Drums", "license": "CC0" }
 ```
 
-`file` is relative to this folder. `bpm`, `category` and `license` are optional
-(`category` groups items in the sidebar).
+`file` is relative to this folder. `bpm`, `category`, `license`, `author` and
+`source` are optional (`category` groups items in the sidebar, `author` shows in
+the tooltip, `source` records where the file came from).
 
 ## Licensing — read before committing loops to a public repo
 
@@ -22,7 +23,12 @@ allows redistribution:
 - **CC-NC / CC-ND**, or "royalty-free, no redistribution": don't commit these.
   Load them per session with **+ Add** in the sidebar instead.
 
-## Included demo loops
+## Included loops
 
-The four loops in this folder (`*-120.wav`, 120 BPM, 2 bars) were synthesized
-for this project and are released under CC0.
+- `*-120.wav` in this folder (4 loops, 120 BPM, 2 bars) were synthesized for
+  this project and are released under CC0.
+- `freesound/*.mp3` (14 loops, 120 BPM) are CC0 sounds from
+  [Freesound](https://freesound.org). Each entry in `index.json` has the
+  `author` and the `source` page. They are Freesound's public 128 kbps MP3
+  previews (the original WAVs need a Freesound login); CC0 allows
+  redistributing them.

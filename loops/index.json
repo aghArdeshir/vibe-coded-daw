@@ -1,8 +1,22 @@
 {
   "loops": [
-    { "name": "Drums Groove", "file": "drums-groove-120.wav", "bpm": 120, "category": "Drums", "license": "CC0" },
-    { "name": "Hats 16th",    "file": "hats-16th-120.wav",    "bpm": 120, "category": "Drums", "license": "CC0" },
-    { "name": "Bass A minor", "file": "bass-aminor-120.wav",  "bpm": 120, "category": "Bass",  "license": "CC0" },
-    { "name": "Pad Chords",   "file": "chords-pad-120.wav",   "bpm": 120, "category": "Keys",  "license": "CC0" }
+    {"name": "Drums Groove", "file": "drums-groove-120.wav", "bpm": 120, "category": "Drums", "license": "CC0"},
+    {"name": "Hats 16th", "file": "hats-16th-120.wav", "bpm": 120, "category": "Drums", "license": "CC0"},
+    {"name": "Bass A minor", "file": "bass-aminor-120.wav", "bpm": 120, "category": "Bass", "license": "CC0"},
+    {"name": "Pad Chords", "file": "chords-pad-120.wav", "bpm": 120, "category": "Keys", "license": "CC0"},
+    {"name": "Distorted Drums", "file": "freesound/distorted-drums-120.mp3", "bpm": 120, "category": "Drums", "license": "CC0", "author": "Garzul", "source": "https://freesound.org/people/Garzul/sounds/213524/"},
+    {"name": "Kick Snare Ride", "file": "freesound/kick-snare-ride-120.mp3", "bpm": 120, "category": "Drums", "license": "CC0", "author": "@realdavidfloat", "source": "https://freesound.org/people/@realdavidfloat/sounds/419018/"},
+    {"name": "Simple Beat", "file": "freesound/simple-beat-120.mp3", "bpm": 120, "category": "Drums", "license": "CC0", "author": "arseniiv", "source": "https://freesound.org/people/arseniiv/sounds/257353/"},
+    {"name": "Drums + Metal Hits", "file": "freesound/drums-metal-hits-120.mp3", "bpm": 120, "category": "Drums", "license": "CC0", "author": "bassimat", "source": "https://freesound.org/people/bassimat/sounds/854306/"},
+    {"name": "Tambourine", "file": "freesound/tambourine-120.mp3", "bpm": 120, "category": "Percussion", "license": "CC0", "author": "radiopassiveboy", "source": "https://freesound.org/people/radiopassiveboy/sounds/219255/"},
+    {"name": "Quiet EDM Perc", "file": "freesound/quiet-edm-perc-120.mp3", "bpm": 120, "category": "Percussion", "license": "CC0", "author": "waveplaySFX", "source": "https://freesound.org/people/waveplaySFX/sounds/545488/"},
+    {"name": "Bass Groove (wet)", "file": "freesound/bass-wet-120.mp3", "bpm": 120, "category": "Bass", "license": "CC0", "author": "SimpleSamplesBass", "source": "https://freesound.org/people/SimpleSamplesBass/sounds/546216/"},
+    {"name": "P-Bass Pick", "file": "freesound/pbass-pick-120.mp3", "bpm": 120, "category": "Bass", "license": "CC0", "author": "SimpleSamplesBass", "source": "https://freesound.org/people/SimpleSamplesBass/sounds/549912/"},
+    {"name": "Vocoder Bass", "file": "freesound/vocoder-bass-120.mp3", "bpm": 120, "category": "Bass", "license": "CC0", "author": "SimpleSamplesBass", "source": "https://freesound.org/people/SimpleSamplesBass/sounds/560884/"},
+    {"name": "Guitar Mix", "file": "freesound/guitar-mix-120.mp3", "bpm": 120, "category": "Guitar", "license": "CC0", "author": "josefpres", "source": "https://freesound.org/people/josefpres/sounds/616198/"},
+    {"name": "Chord Progression", "file": "freesound/chord-progression-120.mp3", "bpm": 120, "category": "Keys", "license": "CC0", "author": "deep into perspectives", "source": "https://freesound.org/people/deep%20into%20perspectives/sounds/411660/"},
+    {"name": "Square Arp Chords", "file": "freesound/square-arp-chords-120.mp3", "bpm": 120, "category": "Synth", "license": "CC0", "author": "jackieAZ", "source": "https://freesound.org/people/jackieAZ/sounds/346374/"},
+    {"name": "Synth Loop A", "file": "freesound/synth-loop-a-120.mp3", "bpm": 120, "category": "Synth", "license": "CC0", "author": "josefpres", "source": "https://freesound.org/people/josefpres/sounds/628692/"},
+    {"name": "Synth Loop B", "file": "freesound/synth-loop-b-120.mp3", "bpm": 120, "category": "Synth", "license": "CC0", "author": "josefpres", "source": "https://freesound.org/people/josefpres/sounds/652788/"}
   ]
 }
